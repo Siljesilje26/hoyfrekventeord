@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordverkstedet – 50 høyfrekvente ord</title>
+<style>
+:root{--green:#17583f;--red:#a52e3b;--gold:#f0c45b;--cream:#fff8e9;--ink:#26372f}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e8f2e9,#fff8e9);font-family:Arial,sans-serif;color:var(--ink)}
+main{width:min(800px,94%);margin:auto;padding:22px 0 42px}header{text-align:center;padding:10px 8px 20px}
+.kicker{display:inline-block;padding:7px 14px;border-radius:30px;background:#dceee1;color:var(--green);font-weight:bold}
+h1{font-size:clamp(2rem,7vw,3rem);color:var(--red);margin:12px 0 8px}header p{font-size:1.05rem;line-height:1.5;max-width:650px;margin:auto}
+.card{background:white;border:2px solid #e4e2d5;border-radius:23px;padding:clamp(17px,4vw,29px);box-shadow:0 10px 26px #234b3012}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;color:#597166;font-weight:bold}
+.pill{background:#edf4ee;border-radius:30px;padding:7px 12px}
+.track{height:10px;background:#e9eee9;border-radius:20px;overflow:hidden;margin:14px 0 22px}.fill{height:100%;width:0;background:var(--green);transition:width .2s}
+.taskbox{background:var(--cream);border:1px solid #efdfb9;border-radius:18px;padding:20px;text-align:center}
+.emoji{font-size:2.3rem}.stage{font-weight:bold;color:var(--green);margin:5px 0}.instruction{font-size:1.08rem;line-height:1.5;margin:8px auto;max-width:600px}
+.target{font-size:clamp(2.7rem,10vw,4.5rem);font-weight:900;color:var(--red);margin:14px 0;letter-spacing:.04em}
+.sentence{font-size:1.35rem;font-weight:bold;line-height:1.65;margin:14px 0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px auto 8px;max-width:590px}
+.choice{border:2px solid #d8e4d9;background:#f8fbf8;border-radius:14px;padding:14px 8px;font-size:1.25rem;font-weight:800;color:var(--green);cursor:pointer;min-height:58px}
+.choice:disabled{cursor:default}.choice.good{background:#e0f3e3;border-color:#4b9b61}.choice.bad{background:#fff0ed;border-color:#d17b70}
+input{font:inherit;font-size:1.25rem;text-align:center;border:2px solid #cbd9ce;border-radius:12px;padding:12px;width:min(310px,90%);margin:10px auto}
+.row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+button{font:inherit}.action{border:0;border-radius:99px;padding:12px 20px;font-weight:bold;cursor:pointer}
+.primary{background:var(--gold);color:#49370e}.secondary{background:#e8f0e9;color:var(--green)}
+.feedback{min-height:42px;text-align:center;font-weight:bold;line-height:1.45;margin:14px 0 0}
+.hidden{display:none!important}.tiny{font-size:.92rem;color:#64756a;line-height:1.4}
+.end{text-align:center;background:var(--cream);border:2px dashed var(--gold);border-radius:18px;padding:22px;line-height:1.5}
+@media(max-width:520px){.choices{grid-template-columns:1fr}.choice{min-height:50px}.sentence{font-size:1.2rem}}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">✏️ LES • TENK • SKRIV • BRUK ✏️</div>
+<h1>Ordverkstedet</h1><p>Her skal du jobbe med 50 viktige ord. Du må huske hvordan ordene ser ut, stave dem riktig og bruke dem i setninger. Ett ord om gangen!</p></header>
+<section class="card" id="game">
+<div class="top"><span id="counter">Ord 1 av 50</span><span class="pill" id="score">⭐ 0 poeng</span></div>
+<div class="track"><div class="fill" id="bar"></div></div>
+<div class="taskbox">
+<div class="emoji" id="emoji">🧠</div><div class="stage" id="stage">DEL 1 AV 3 – HUSK ORDET</div>
+<div class="instruction" id="instruction"></div>
+<div id="target" class="target"></div>
+<div id="sentence" class="sentence hidden"></div>
+<div id="extra" class="tiny"></div>
+</div>
+<div id="answerArea"></div>
+<div class="feedback" id="feedback" aria-live="polite">Ta deg god tid. Du klarer dette!</div>
+<div class="row"><button class="action primary hidden" id="next">Neste del →</button></div>
+</section>
+<section class="card hidden" id="finish"><div class="end">
+<div style="font-size:3.5rem">🏆📚🌟</div><h2>Ordverkstedet er fullført!</h2>
+<p id="result"></p><p>Du har arbeidet med 50 høyfrekvente ord – både lesing, staving og bruk i setninger. Godt jobbet!</p>
+<button class="action primary" id="again">Start på nytt ↻</button>
+</div></section>
+<footer class="tiny" style="text-align:center;margin-top:18px">Les nøye. Prøv selv. Rett opp hvis du gjør en feil. ❤️</footer>
+</main>
+<script>
+const DATA=[["jeg", "___ liker å lese bøker.", "Jeg", "du", "vi"], ["du", "___ kan sette deg her.", "Du", "jeg", "han"], ["han", "___ spiller fotball i friminuttet.", "Han", "hun", "de"], ["hun", "___ tegner en katt.", "Hun", "han", "vi"], ["vi", "___ går ut i skolegården.", "Vi", "de", "jeg"], ["de", "___ bygger et stort tårn.", "De", "vi", "hun"], ["det", "___ regner ute i dag.", "Det", "den", "en"], ["den", "___ røde lua ligger på stolen.", "Den", "det", "et"], ["en", "Jeg har ___ blyant i sekken.", "en", "et", "den"], ["et", "Hun fant ___ eple i matboksen.", "et", "en", "det"], ["og", "Per ___ Kari leker sammen.", "og", "men", "for"], ["å", "Jeg liker ___ hoppe på trampoline.", "å", "og", "er"], ["er", "Hunden ___ brun og myk.", "er", "var", "har"], ["var", "I går ___ vi på tur.", "var", "er", "har"], ["har", "Mina ___ en blå sykkel.", "har", "kan", "vil"], ["kan", "Jeg ___ lese denne boka selv.", "kan", "skal", "var"], ["skal", "I morgen ___ vi bake pepperkaker.", "skal", "vil", "har"], ["vil", "Jeg ___ gjerne hjelpe deg.", "vil", "må", "kan"], ["må", "Vi ___ rydde før vi går hjem.", "må", "vil", "har"], ["ikke", "Jeg vil ___ komme for sent.", "ikke", "og", "å"], ["på", "Boka ligger ___ bordet.", "på", "i", "til"], ["i", "Det er melk ___ glasset.", "i", "på", "fra"], ["til", "Vi går ___ skolen sammen.", "til", "fra", "med"], ["fra", "Postkortet er ___ bestemor.", "fra", "til", "for"], ["med", "Jeg tegner ___ en grønn fargeblyant.", "med", "for", "om"], ["for", "Denne pakken er ___ deg.", "for", "fra", "med"], ["av", "Figuren er laget ___ papir.", "av", "om", "på"], ["om", "Vi snakket ___ sommerferien.", "om", "av", "til"], ["som", "Katten, ___ er svart, sover.", "som", "men", "når"], ["så", "Jeg var tørst, ___ jeg drakk vann.", "så", "men", "for"], ["men", "Jeg liker snø, ___ ikke slaps.", "men", "og", "så"], ["når", "Vi går ut ___ det slutter å regne.", "når", "hvor", "hva"], ["hvor", "Vet du ___ sekken min er?", "hvor", "hva", "hvem"], ["hva", "___ vil du spise til lunsj?", "Hva", "Hvor", "Hvem"], ["hvem", "___ har lånt boka mi?", "Hvem", "Hva", "Hvor"], ["her", "Kom og sett deg ___ ved siden av meg.", "her", "der", "nå"], ["der", "Se! Bussen står ___ borte.", "der", "her", "nå"], ["nå", "Vi må gå ___, ellers kommer vi for sent.", "nå", "da", "her"], ["da", "Først spiste vi, og ___ gikk vi ut.", "da", "nå", "her"], ["seg", "Lina tok på ___ jakka.", "seg", "meg", "deg"], ["meg", "Kan du vente på ___?", "meg", "deg", "seg"], ["deg", "Jeg har laget et kort til ___.", "deg", "meg", "seg"], ["min", "Dette er ___ favorittbok.", "min", "din", "sin"], ["mitt", "Hvor er ___ skjerf?", "mitt", "min", "din"], ["din", "Er dette ___ matboks?", "din", "min", "mitt"], ["sin", "Ola fant ___ egen sekk ved døra.", "sin", "min", "din"], ["være", "Jeg vil ___ med på tur.", "være", "bli", "gjøre"], ["bli", "Når jeg blir stor, vil jeg ___ lærer.", "bli", "være", "få"], ["gjøre", "Hva skal vi ___ i dag?", "gjøre", "være", "få"], ["få", "Kan jeg ___ låne en blyant?", "få", "bli", "gjøre"]];
+let deck=[],i=0,stage=0,points=0,locked=false,wordPoints=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){let b=[...a];for(let n=b.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[b[n],b[j]]=[b[j],b[n]]}return b}
+function start(){deck=shuffle(DATA);i=0;stage=0;points=0;$("game").classList.remove("hidden");$("finish").classList.add("hidden");render()}
+function render(){
+ locked=false;wordPoints=0;const [w,sentence,correct,d2,d3]=deck[i];
+ $("counter").textContent=`Ord ${i+1} av 50`;$("score").textContent=`⭐ ${points} poeng`;$("bar").style.width=`${(i/50)*100}%`;
+ $("target").classList.add("hidden");$("sentence").classList.add("hidden");$("target").textContent="";$("sentence").textContent="";
+ $("emoji").textContent=["🧠","🔤","📝"][stage];
+ const stageNames=["DEL 1 AV 3 – HUSK ORDET","DEL 2 AV 3 – STAV ORDET","DEL 3 AV 3 – BRUK ORDET"];
+ $("stage").textContent=stageNames[stage];$("feedback").textContent="";$("next").classList.add("hidden");$("answerArea").innerHTML="";
+ if(stage===0){
+  $("instruction").textContent="Se godt på ordet. Du får noen sekunder til å huske det. Trykk så på «Skjul ordet» og skriv det fra minnet.";
+  $("target").textContent=w;$("target").classList.remove("hidden");
+  $("extra").textContent="Se på alle bokstavene – hvilken rekkefølge står de i?";
+  const b=document.createElement("button");b.className="action primary";b.textContent="Skjul ordet";b.onclick=()=>{
+  $("target").classList.add("hidden");
+  $("extra").textContent="Skriv ordet akkurat slik det sto.";
+  makeInput(w);
+  const reveal=document.createElement("button");
+  reveal.className="action secondary";
+  reveal.textContent="👀 Vis ordet igjen";
+  reveal.onclick=()=>{
+    $("target").classList.remove("hidden");
+    $("extra").textContent="Se på ordet så lenge du trenger. Trykk «Skjul ordet» når du vil prøve igjen.";
+    reveal.classList.add("hidden");
+    const hide=document.createElement("button");
+    hide.className="action primary";
+    hide.textContent="Skjul ordet igjen";
+    hide.onclick=()=>{
+      $("target").classList.add("hidden");
+      $("extra").textContent="Skriv ordet akkurat slik det sto.";
+      hide.remove();
+      reveal.classList.remove("hidden");
+    };
+    $("answerArea").appendChild(hide);
+  };
+  $("answerArea").appendChild(reveal);
+};$("answerArea").appendChild(b);
+ }else if(stage===1){
+  $("instruction").textContent="En bokstav har falt ut. Hvilket ord skal stå i hullet?";
+  let pos=Math.floor(w.length/2);let masked=w.slice(0,pos)+"_ "+w.slice(pos+1);
+  $("target").textContent=masked;$("target").classList.remove("hidden");
+  $("extra").textContent="Se nøye på bokstavene før og etter hullet.";
+  const opts=shuffle([w,nearMiss(w),nearMiss(w,true)]);
+  makeChoices(opts,w);
+ }else{
+  $("instruction").textContent="Les hele setningen. Velg ordet som passer best i meningen.";
+  $("sentence").textContent=sentence;$("sentence").classList.remove("hidden");
+  $("extra").textContent="Tenk på hva setningen forteller. Les den gjerne høyt.";
+  makeChoices(shuffle([correct,d2,d3]),correct);
+ }
+}
+function nearMiss(w,reverse=false){
+ if(w.length<2)return reverse?w+"n":w+"r";
+ let a=w.split("");if(reverse){[a[0],a[1]]=[a[1],a[0]]}else{let p=Math.max(0,Math.floor(w.length/2));a[p]=a[p]==="a"?"e":"a"}
+ let v=a.join("");return v===w?w+"e":v;
+}
+function makeInput(correct){
+ const inp=document.createElement("input");inp.id="typed";inp.autocomplete="off";inp.placeholder="Skriv ordet her";inp.setAttribute("aria-label","Skriv ordet");
+ const b=document.createElement("button");b.className="action primary";b.textContent="Sjekk stavemåten";b.onclick=()=>{if(inp.value.trim().toLocaleLowerCase("no-NO")===correct.toLocaleLowerCase("no-NO"))success("Riktig stavet! Du husket ordet! 🌟",2);else retry("Ikke helt. Se på bokstavene og prøv igjen.");};
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter")b.click()});$("answerArea").append(inp,b);inp.focus();
+}
+function makeChoices(opts,correct){
+ const box=document.createElement("div");box.className="choices";
+ opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>{if(locked)return;if(o===correct){[...box.children].forEach(x=>{x.disabled=true;if(x.textContent===correct)x.classList.add("good")});success("Ja! Det passer i setningen. 🌟",2)}else{b.classList.add("bad");b.disabled=true;retry("Prøv igjen. Les setningen en gang til.")}};box.appendChild(b)});$("answerArea").appendChild(box);
+}
+function success(msg,earned){locked=true;points+=earned;wordPoints+=earned;$("score").textContent=`⭐ ${points} poeng`;$("feedback").textContent=msg;$("next").textContent=stage===2?(i===49?"Se resultatet 🏆":"Neste ord →"):"Neste del →";$("next").classList.remove("hidden");}
+function retry(msg){$("feedback").textContent=msg}
+$("next").onclick=()=>{if(stage<2){stage++;render()}else if(i<49){i++;stage=0;render()}else{$("game").classList.add("hidden");$("finish").classList.remove("hidden");$("result").textContent=`Du fikk ${points} poeng av 300 mulige. Du har arbeidet med alle 50 ordene!`;}};
+$("again").onclick=start;start();
+</script></body></html>
